@@ -1,0 +1,46 @@
+<div class="container">
+  <h1>TastyBook API Test</h1>
+
+  <p>Recipes retrieved from TheMealDB</p>
+
+  <div class="search-box">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search for a recipe..."
+    />
+
+    <button (click)="searchRecipes()">
+      Search
+    </button>
+  </div>
+
+  <p *ngIf="loading">Loading recipes...</p>
+
+  <p *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <p *ngIf="!loading && recipes.length === 0 && !errorMessage">
+    No recipes found.
+  </p>
+
+  <div class="recipes">
+    <div class="recipe-card" *ngFor="let recipe of recipes">
+
+      <img
+        [src]="recipe.strMealThumb"
+        [alt]="recipe.strMeal"
+      />
+
+      <h3>{{ recipe.strMeal }}</h3>
+
+      <p>{{ recipe.strCategory }}</p>
+
+      <p>{{ recipe.strArea }}</p>
+
+      <p>Recipe ID: {{ recipe.idMeal }}</p>
+
+    </div>
+  </div>
+</div>
