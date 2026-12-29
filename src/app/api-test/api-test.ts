@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RecipesApi } from '../services/recipes-api';
@@ -15,6 +15,7 @@ import { finalize } from 'rxjs';
 export class ApiTest implements OnInit {
 
   private recipesApi = inject(RecipesApi);
+  private cdr = inject(ChangeDetectorRef);
 
   recipes: Recipe[] = [];
   searchTerm = 'chicken';
@@ -57,6 +58,7 @@ export class ApiTest implements OnInit {
     .pipe(
       finalize(() => {
         this.detailsLoading = false;
+        this.cdr.markForCheck();
       })
     )
     .subscribe({
@@ -67,22 +69,23 @@ export class ApiTest implements OnInit {
         this.selectedRecipe = response.meals?.[0] ?? null;
 
         if (this.selectedRecipe) {
-
-          console.log('SELECTED RECIPE:', this.selectedRecipe);
-
           this.ingredients =
             this.recipesApi.getIngredients(this.selectedRecipe);
 
           console.log('INGREDIENTS:', this.ingredients);
-
         } else {
           this.detailsError = 'Recipe details not found.';
         }
+
+        // Tell Angular to refresh the screen.
+        this.cdr.markForCheck();
       },
 
       error: (error) => {
         console.error('API ERROR:', error);
+
         this.detailsError = 'Unable to retrieve recipe details.';
+        this.cdr.markForCheck();
       }
     });
 }
