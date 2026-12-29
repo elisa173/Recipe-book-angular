@@ -55,3 +55,27 @@ button {
 .recipe-card h3 {
   color: #333;
 }
+
+.recipe-details {
+  display: block;
+  background: #fff8ef;
+  color: #333;
+  padding: 25px;
+  margin: 30px 0;
+  border: 2px solid #e66b25;
+  border-radius: 12px;
+}
+
+.recipe-details h2 {
+  color: #e66b25;
+}
+
+.recipe-details li {
+  margin-bottom: 10px;
+}
+
+.recipe-details img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}

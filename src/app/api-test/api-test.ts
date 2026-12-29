@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RecipesApi } from '../services/recipes-api';
 import { Recipe, RecipeIngredient } from '../models/recipe';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-api-test',
@@ -47,29 +48,42 @@ export class ApiTest implements OnInit {
   }
 
   viewRecipeDetails(recipe: Recipe): void {
+  console.log('Clicked recipe:', recipe);
+
   this.detailsLoading = true;
   this.detailsError = '';
-  this.selectedRecipe = null;
-  this.ingredients = [];
 
-  this.recipesApi.getMealById(recipe.idMeal).subscribe({
-    next: (response) => {
-      this.selectedRecipe = response.meals?.[0] ?? null;
+  this.recipesApi.getMealById(recipe.idMeal)
+    .pipe(
+      finalize(() => {
+        this.detailsLoading = false;
+      })
+    )
+    .subscribe({
+      next: (response) => {
 
-      if (this.selectedRecipe) {
-        this.ingredients =
-          this.recipesApi.getIngredients(this.selectedRecipe);
-      } else {
-        this.detailsError = 'Recipe details not found.';
+        console.log('API RESPONSE:', response);
+
+        this.selectedRecipe = response.meals?.[0] ?? null;
+
+        if (this.selectedRecipe) {
+
+          console.log('SELECTED RECIPE:', this.selectedRecipe);
+
+          this.ingredients =
+            this.recipesApi.getIngredients(this.selectedRecipe);
+
+          console.log('INGREDIENTS:', this.ingredients);
+
+        } else {
+          this.detailsError = 'Recipe details not found.';
+        }
+      },
+
+      error: (error) => {
+        console.error('API ERROR:', error);
+        this.detailsError = 'Unable to retrieve recipe details.';
       }
-
-      this.detailsLoading = false;
-    },
-    error: (error) => {
-      console.error(error);
-      this.detailsError = 'Unable to retrieve recipe details.';
-      this.detailsLoading = false;
-    }
-  });
+    });
 }
 }

@@ -7,6 +7,7 @@ export interface Recipe {
     strArea?: string | null;
     strInstructions?: string | null;
     strYoutube?: string | null;
+    strSource?: string | null;
 
     [key: string]: string | null | undefined;
 }

@@ -11,9 +11,9 @@
       placeholder="Search for a recipe..."
     />
 
-    <button (click)="searchRecipes()">
-      Search
-    </button>
+    <button type="button" (click)="searchRecipes()">
+  Search
+</button>
   </div>
 
   <p *ngIf="loading">Loading recipes...</p>
@@ -22,75 +22,71 @@
 
   <div class="recipes">
 
-    <div class="recipe-card" *ngFor="let recipe of recipes">
+  <div class="recipe-card" *ngFor="let recipe of recipes">
 
-      <img
-        [src]="recipe.strMealThumb"
-        [alt]="recipe.strMeal"
-      />
+    <img [src]="recipe.strMealThumb" [alt]="recipe.strMeal">
 
-      <h3>{{ recipe.strMeal }}</h3>
+    <h3>{{ recipe.strMeal }}</h3>
 
-      <p>{{ recipe.strCategory }}</p>
-
-      <p>{{ recipe.strArea }}</p>
-
-      <button (click)="viewRecipeDetails(recipe)">
-        View Details
-      </button>
-
-    </div>
+    <button
+      type="button"
+      (click)="viewRecipeDetails(recipe)">
+      View Details
+    </button>
 
   </div>
 
-  <hr />
+</div>
 
-  <div *ngIf="detailsLoading">
-    Loading recipe details...
-  </div>
+<!-- Recipe details must be outside the ngFor loop -->
 
-  <div *ngIf="detailsError">
-    {{ detailsError }}
-  </div>
+<div *ngIf="selectedRecipe as details"
+     class="recipe-details">
 
-  <div *ngIf="selectedRecipe as details" class="recipe-details">
+  <h2>{{ details.strMeal }}</h2>
 
-    <h2>{{ details.strMeal }}</h2>
+  <img
+    [src]="details.strMealThumb"
+    [alt]="details.strMeal"
+    width="300">
 
-    <img
-      [src]="details.strMealThumb"
-      [alt]="details.strMeal"
-      class="detail-image"
-    />
+  <h3>Category</h3>
+  <p>{{ details.strCategory }}</p>
 
-    <h3>Category</h3>
-    <p>{{ details.strCategory }}</p>
+  <h3>Cuisine</h3>
+  <p>{{ details.strArea }}</p>
 
-    <h3>Cuisine</h3>
-    <p>{{ details.strArea }}</p>
+  <h3>Ingredients</h3>
 
-    <h3>Ingredients</h3>
+  <ul>
+    <li *ngFor="let item of ingredients">
+      {{ item.measure }} {{ item.ingredient }}
+    </li>
+  </ul>
 
-    <ul>
-      <li *ngFor="let item of ingredients">
-        {{ item.measure }} {{ item.ingredient }}
-      </li>
-    </ul>
+  <h3>Cooking Instructions</h3>
 
-    <h3>Cooking Instructions</h3>
-    <p class="instructions">
-      {{ details.strInstructions }}
-    </p>
+  <p style="white-space: pre-line;">
+    {{ details.strInstructions }}
+  </p>
 
-    <a
-      *ngIf="details.strYoutube"
-      [href]="details.strYoutube"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Watch YouTube Tutorial
-    </a>
+  <a
+    *ngIf="details.strYoutube"
+    [href]="details.strYoutube"
+    target="_blank"
+    rel="noopener noreferrer">
+    Watch YouTube Tutorial
+  </a>
 
-  </div>
+  <br>
 
+  <a
+    *ngIf="details['strSource']"
+    [href]="details['strSource']"
+    target="_blank"
+    rel="noopener noreferrer">
+    View Original Recipe
+</a>
+
+</div>
 </div>
