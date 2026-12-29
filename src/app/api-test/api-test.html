@@ -1,4 +1,5 @@
 <div class="container">
+
   <h1>TastyBook API Test</h1>
 
   <p>Recipes retrieved from TheMealDB</p>
@@ -17,15 +18,10 @@
 
   <p *ngIf="loading">Loading recipes...</p>
 
-  <p *ngIf="errorMessage">
-    {{ errorMessage }}
-  </p>
-
-  <p *ngIf="!loading && recipes.length === 0 && !errorMessage">
-    No recipes found.
-  </p>
+  <p *ngIf="errorMessage">{{ errorMessage }}</p>
 
   <div class="recipes">
+
     <div class="recipe-card" *ngFor="let recipe of recipes">
 
       <img
@@ -39,8 +35,62 @@
 
       <p>{{ recipe.strArea }}</p>
 
-      <p>Recipe ID: {{ recipe.idMeal }}</p>
+      <button (click)="viewRecipeDetails(recipe)">
+        View Details
+      </button>
 
     </div>
+
   </div>
+
+  <hr />
+
+  <div *ngIf="detailsLoading">
+    Loading recipe details...
+  </div>
+
+  <div *ngIf="detailsError">
+    {{ detailsError }}
+  </div>
+
+  <div *ngIf="selectedRecipe as details" class="recipe-details">
+
+    <h2>{{ details.strMeal }}</h2>
+
+    <img
+      [src]="details.strMealThumb"
+      [alt]="details.strMeal"
+      class="detail-image"
+    />
+
+    <h3>Category</h3>
+    <p>{{ details.strCategory }}</p>
+
+    <h3>Cuisine</h3>
+    <p>{{ details.strArea }}</p>
+
+    <h3>Ingredients</h3>
+
+    <ul>
+      <li *ngFor="let item of ingredients">
+        {{ item.measure }} {{ item.ingredient }}
+      </li>
+    </ul>
+
+    <h3>Cooking Instructions</h3>
+    <p class="instructions">
+      {{ details.strInstructions }}
+    </p>
+
+    <a
+      *ngIf="details.strYoutube"
+      [href]="details.strYoutube"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Watch YouTube Tutorial
+    </a>
+
+  </div>
+
 </div>
