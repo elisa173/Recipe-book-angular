@@ -1,92 +1,249 @@
 <div class="container">
 
-  <h1>TastyBook API Test</h1>
+  <!-- Page heading -->
+  <header class="page-header">
+    <h1>🍲 TastyBook</h1>
+    <p>Discover delicious recipes from around the world!</p>
+  </header>
 
-  <p>Recipes retrieved from TheMealDB</p>
+  <!-- Search section -->
+  <section class="search-section">
 
-  <div class="search-box">
     <input
       type="text"
       [(ngModel)]="searchTerm"
-      placeholder="Search for a recipe..."
+      (keyup.enter)="searchRecipes()"
+      placeholder="Search recipes... (e.g. chicken, pasta)"
+      aria-label="Search recipes"
     />
-
-    <button type="button" (click)="searchRecipes()">
-  Search
-</button>
-  </div>
-
-  <p *ngIf="loading">Loading recipes...</p>
-
-  <p *ngIf="errorMessage">{{ errorMessage }}</p>
-
-  <div class="recipes">
-
-  <div class="recipe-card" *ngFor="let recipe of recipes">
-
-    <img [src]="recipe.strMealThumb" [alt]="recipe.strMeal">
-
-    <h3>{{ recipe.strMeal }}</h3>
 
     <button
       type="button"
-      (click)="viewRecipeDetails(recipe)">
-      View Details
+      (click)="searchRecipes()">
+      🔍 Search
     </button>
 
-  </div>
+  </section>
 
-</div>
+  <!-- Search loading -->
+  @if (loading) {
+    <p class="status-message">Loading recipes...</p>
+  }
 
-<!-- Recipe details must be outside the ngFor loop -->
+  <!-- Search error -->
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
 
-<div *ngIf="selectedRecipe as details"
-     class="recipe-details">
+  <!-- Recipe results -->
+  <section class="recipe-section">
 
-  <h2>{{ details.strMeal }}</h2>
+    <h2>Explore Recipes</h2>
 
-  <img
-    [src]="details.strMealThumb"
-    [alt]="details.strMeal"
-    width="300">
+    <div class="recipes">
 
-  <h3>Category</h3>
-  <p>{{ details.strCategory }}</p>
+      @for (recipe of recipes; track recipe.idMeal) {
 
-  <h3>Cuisine</h3>
-  <p>{{ details.strArea }}</p>
+        <article class="recipe-card">
 
-  <h3>Ingredients</h3>
+          <img
+            [src]="recipe.strMealThumb"
+            [alt]="recipe.strMeal"
+            loading="lazy"
+          />
 
-  <ul>
-    <li *ngFor="let item of ingredients">
-      {{ item.measure }} {{ item.ingredient }}
-    </li>
-  </ul>
+          <div class="recipe-card-content">
 
-  <h3>Cooking Instructions</h3>
+            <h3>{{ recipe.strMeal }}</h3>
 
-  <p style="white-space: pre-line;">
-    {{ details.strInstructions }}
-  </p>
+            <p>{{ recipe.strCategory || 'Category unavailable' }}</p>
 
-  <a
-    *ngIf="details.strYoutube"
-    [href]="details.strYoutube"
-    target="_blank"
-    rel="noopener noreferrer">
-    Watch YouTube Tutorial
-  </a>
+            <p>{{ recipe.strArea || 'Cuisine unavailable' }}</p>
 
-  <br>
+            <button
+              type="button"
+              (click)="viewRecipeDetails(recipe)">
+              View Details
+            </button>
 
-  <a
-    *ngIf="details['strSource']"
-    [href]="details['strSource']"
-    target="_blank"
-    rel="noopener noreferrer">
-    View Original Recipe
-</a>
+            <button
+              type="button"
+              class="favorite-button"
+              (click)="toggleFavorite(recipe)">
 
-</div>
+              {{ isFavorite(recipe)
+                ? '❤️ Remove Favorite'
+                : '♡ Save Favorite' }}
+
+            </button>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        @if (!loading && !errorMessage) {
+          <p>No recipes found. Try another search.</p>
+        }
+
+      }
+
+    </div>
+
+  </section>
+
+  <!-- Favorite recipes -->
+  <section class="favorites-section">
+
+    <h2>❤️ My Favorite Recipes</h2>
+
+    @if (favoriteRecipes.length === 0) {
+
+      <p>You haven't saved any recipes yet.</p>
+
+    } @else {
+
+      <div class="recipes">
+
+        @for (favorite of favoriteRecipes; track favorite.idMeal) {
+
+          <article class="recipe-card">
+
+            <img
+              [src]="favorite.strMealThumb"
+              [alt]="favorite.strMeal"
+              loading="lazy"
+            />
+
+            <div class="recipe-card-content">
+
+              <h3>{{ favorite.strMeal }}</h3>
+
+              <button
+                type="button"
+                (click)="viewRecipeDetails(favorite)">
+                View Details
+              </button>
+
+              <button
+                type="button"
+                class="favorite-button"
+                (click)="toggleFavorite(favorite)">
+                ❤️ Remove Favorite
+              </button>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- Recipe details loading -->
+  @if (detailsLoading) {
+    <p class="status-message">
+      Loading recipe details...
+    </p>
+  }
+
+  <!-- Recipe details error -->
+  @if (detailsError) {
+    <p class="error-message">
+      {{ detailsError }}
+    </p>
+  }
+
+  <!-- Complete recipe details -->
+  @if (selectedRecipe; as details) {
+
+    <section class="recipe-details">
+
+      <h2>{{ details.strMeal }}</h2>
+
+      <img
+        [src]="details.strMealThumb"
+        [alt]="details.strMeal"
+        class="detail-image"
+      />
+
+      <div class="recipe-information">
+
+        <p>
+          <strong>Category:</strong>
+          {{ details.strCategory || 'Not available' }}
+        </p>
+
+        <p>
+          <strong>Cuisine:</strong>
+          {{ details.strArea || 'Not available' }}
+        </p>
+
+      </div>
+
+      <!-- Ingredients -->
+      <h3>🥕 Ingredients and Measurements</h3>
+
+      @if (ingredients.length > 0) {
+
+        <ul class="ingredients-list">
+
+          @for (item of ingredients; track $index) {
+
+            <li>
+              <strong>{{ item.ingredient }}</strong>
+              <span>{{ item.measure }}</span>
+            </li>
+
+          }
+
+        </ul>
+
+      } @else {
+
+        <p>No ingredients are available.</p>
+
+      }
+
+      <!-- Cooking instructions -->
+      <h3>👩‍🍳 Cooking Instructions</h3>
+
+      <p class="instructions">
+        {{ details.strInstructions || 'Instructions unavailable.' }}
+      </p>
+
+      <!-- External recipe links -->
+      @if (details.strYoutube) {
+
+        <a
+          [href]="details.strYoutube"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="external-link">
+          ▶ Watch YouTube Tutorial
+        </a>
+
+      }
+
+      @if (details['strSource']) {
+
+        <a
+          [href]="details['strSource']"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="external-link">
+          View Original Recipe
+        </a>
+
+      }
+
+    </section>
+
+  }
+
 </div>
