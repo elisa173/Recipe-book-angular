@@ -9,7 +9,8 @@ import {
 } from '../models/recipe';
 
 import {
-  CategoryResponse
+  CategoryResponse,
+  AreaResponse
 } from '../models/category';
 
 @Injectable({
@@ -24,7 +25,6 @@ export class RecipesApi {
 
   // Search recipes by name
   searchMeals(name: string): Observable<MealResponse> {
-
     const searchTerm = encodeURIComponent(name.trim());
 
     return this.http.get<MealResponse>(
@@ -32,47 +32,56 @@ export class RecipesApi {
     );
   }
 
-  // Retrieve complete recipe details using recipe ID
+  // Retrieve complete recipe details
   getMealById(id: string): Observable<MealResponse> {
-
     return this.http.get<MealResponse>(
       `${this.apiUrl}/lookup.php?i=${encodeURIComponent(id)}`
     );
   }
 
-  // Retrieve recipes belonging to a category
+  // Retrieve recipes by category
   getMealsByCategory(category: string): Observable<MealResponse> {
-
     return this.http.get<MealResponse>(
       `${this.apiUrl}/filter.php?c=${encodeURIComponent(category)}`
     );
   }
 
-  // Retrieve all available categories
-  getCategories(): Observable<CategoryResponse> {
+  // Retrieve all available cuisines and countries
+  getAreas(): Observable<AreaResponse> {
+    return this.http.get<AreaResponse>(
+      `${this.apiUrl}/list.php?a=list`
+    );
+  }
 
+  // Retrieve recipes by cuisine or country
+  getMealsByArea(area: string): Observable<MealResponse> {
+    return this.http.get<MealResponse>(
+      `${this.apiUrl}/filter.php?a=${encodeURIComponent(area)}`
+    );
+  }
+
+  // Retrieve all recipe categories
+  getCategories(): Observable<CategoryResponse> {
     return this.http.get<CategoryResponse>(
       `${this.apiUrl}/categories.php`
     );
   }
 
-  // Search recipes by their first letter
+  // Search recipes by first letter
   getMealsByFirstLetter(letter: string): Observable<MealResponse> {
-
     return this.http.get<MealResponse>(
       `${this.apiUrl}/search.php?f=${encodeURIComponent(letter)}`
     );
   }
 
-  // Retrieve recipes using a specific ingredient
+  // Search recipes by ingredient
   getMealsByIngredient(ingredient: string): Observable<MealResponse> {
-
     return this.http.get<MealResponse>(
       `${this.apiUrl}/filter.php?i=${encodeURIComponent(ingredient)}`
     );
   }
 
-  // Extract ingredients and measurements from a complete recipe
+  // Extract ingredients and measurements
   getIngredients(recipe: Recipe): RecipeIngredient[] {
 
     const ingredients: RecipeIngredient[] = [];
@@ -86,12 +95,10 @@ export class RecipesApi {
         recipe[`strMeasure${i}`]?.trim() ?? '';
 
       if (ingredient) {
-
         ingredients.push({
           ingredient,
           measure
         });
-
       }
     }
 

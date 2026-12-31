@@ -1,19 +1,21 @@
-// Represents one recipe category from TheMealDB
 export interface Category {
-
   idCategory: string;
-
   strCategory: string;
-
   strCategoryThumb: string;
-
   strCategoryDescription: string;
-
 }
 
-// Represents the response returned by TheMealDB
 export interface CategoryResponse {
-
   categories: Category[];
+}
 
+// Represents a cuisine or country available in TheMealDB
+export interface Area {
+  strArea: string;
+  strCountry?: string;
+}
+
+// Response containing all available cuisines
+export interface AreaResponse {
+  meals: Area[] | null;
 }

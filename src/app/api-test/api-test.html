@@ -1,19 +1,61 @@
 <div class="container">
 
-  <!-- Page heading -->
+  <!-- Header -->
   <header class="page-header">
     <h1>🍲 TastyBook</h1>
-    <p>Discover delicious recipes from around the world!</p>
+    <p>Discover delicious recipes from Africa and around the world!</p>
   </header>
 
-  <!-- Search section -->
+  <!-- African cuisine selector -->
+  <section class="cuisine-section">
+
+    <h2>🌍 Explore African Cuisines</h2>
+
+    @if (areasLoading) {
+      <p class="status-message">Loading African cuisines...</p>
+    }
+
+    @if (!areasLoading && africanAreas.length > 0) {
+
+      <div class="cuisine-selector">
+
+        <label for="africanCuisine">
+          Choose a country or cuisine:
+        </label>
+
+        <select
+          id="africanCuisine"
+          [(ngModel)]="selectedArea"
+          (ngModelChange)="loadRecipesByArea($event)">
+
+          <option value="">Choose a cuisine</option>
+
+          @for (area of africanAreas; track area.strCountry) {
+            <option [value]="area.strArea">
+              {{ area.strCountry }} ({{ area.strArea }})
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+    }
+
+    @if (!areasLoading && africanAreas.length === 0) {
+      <p>No African cuisines were found.</p>
+    }
+
+  </section>
+
+  <!-- Recipe search -->
   <section class="search-section">
 
     <input
       type="text"
       [(ngModel)]="searchTerm"
       (keyup.enter)="searchRecipes()"
-      placeholder="Search recipes... (e.g. chicken, pasta)"
+      placeholder="Search a recipe, e.g. chicken, jollof, pasta..."
       aria-label="Search recipes"
     />
 
@@ -25,20 +67,24 @@
 
   </section>
 
-  <!-- Search loading -->
+  <!-- Loading -->
   @if (loading) {
-    <p class="status-message">Loading recipes...</p>
+    <p class="status-message">
+      Loading recipes...
+    </p>
   }
 
-  <!-- Search error -->
+  <!-- Error -->
   @if (errorMessage) {
-    <p class="error-message">{{ errorMessage }}</p>
+    <p class="error-message">
+      {{ errorMessage }}
+    </p>
   }
 
   <!-- Recipe results -->
   <section class="recipe-section">
 
-    <h2>Explore Recipes</h2>
+    <h2>🍽️ Explore Recipes</h2>
 
     <div class="recipes">
 
@@ -56,9 +102,13 @@
 
             <h3>{{ recipe.strMeal }}</h3>
 
-            <p>{{ recipe.strCategory || 'Category unavailable' }}</p>
+            @if (recipe.strCategory) {
+              <p>Category: {{ recipe.strCategory }}</p>
+            }
 
-            <p>{{ recipe.strArea || 'Cuisine unavailable' }}</p>
+            @if (recipe.strArea) {
+              <p>Cuisine: {{ recipe.strArea }}</p>
+            }
 
             <button
               type="button"
@@ -84,7 +134,7 @@
       } @empty {
 
         @if (!loading && !errorMessage) {
-          <p>No recipes found. Try another search.</p>
+          <p>No recipes found. Try another search or cuisine.</p>
         }
 
       }
@@ -145,21 +195,21 @@
 
   </section>
 
-  <!-- Recipe details loading -->
+  <!-- Details loading -->
   @if (detailsLoading) {
     <p class="status-message">
       Loading recipe details...
     </p>
   }
 
-  <!-- Recipe details error -->
+  <!-- Details error -->
   @if (detailsError) {
     <p class="error-message">
       {{ detailsError }}
     </p>
   }
 
-  <!-- Complete recipe details -->
+  <!-- Full recipe details -->
   @if (selectedRecipe; as details) {
 
     <section class="recipe-details">
@@ -186,7 +236,6 @@
 
       </div>
 
-      <!-- Ingredients -->
       <h3>🥕 Ingredients and Measurements</h3>
 
       @if (ingredients.length > 0) {
@@ -205,21 +254,16 @@
         </ul>
 
       } @else {
-
         <p>No ingredients are available.</p>
-
       }
 
-      <!-- Cooking instructions -->
       <h3>👩‍🍳 Cooking Instructions</h3>
 
       <p class="instructions">
         {{ details.strInstructions || 'Instructions unavailable.' }}
       </p>
 
-      <!-- External recipe links -->
       @if (details.strYoutube) {
-
         <a
           [href]="details.strYoutube"
           target="_blank"
@@ -227,11 +271,9 @@
           class="external-link">
           ▶ Watch YouTube Tutorial
         </a>
-
       }
 
       @if (details['strSource']) {
-
         <a
           [href]="details['strSource']"
           target="_blank"
@@ -239,7 +281,6 @@
           class="external-link">
           View Original Recipe
         </a>
-
       }
 
     </section>
